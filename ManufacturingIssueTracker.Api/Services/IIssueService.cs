@@ -4,7 +4,7 @@ namespace ManufacturingIssueTracker.Api.Services;
 
 public interface IIssueService
 {
-    Task<IReadOnlyList<IssueDto>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<IssueDto>> GetAllAsync(IssueFilter filter, CancellationToken cancellationToken);
 
     Task<IssueDto?> GetByIdAsync(int id, CancellationToken cancellationToken);
 

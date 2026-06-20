@@ -7,13 +7,42 @@ namespace ManufacturingIssueTracker.Api.Services;
 
 public class IssueService(IssueTrackerDbContext dbContext) : IIssueService
 {
-    public async Task<IReadOnlyList<IssueDto>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<IssueDto>> GetAllAsync(
+        IssueFilter filter,
+        CancellationToken cancellationToken)
     {
-        return await dbContext.Issues
-            .AsNoTracking()
-            .OrderByDescending(issue => issue.CreatedAt)
-            .Select(issue => ToDto(issue))
-            .ToListAsync(cancellationToken);
+        var query = dbContext.Issues.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(filter.ProductionArea))
+        {
+            var productionArea = EscapeLikePattern(filter.ProductionArea.Trim());
+            query = query.Where(issue =>
+                EF.Functions.Like(issue.ProductionArea, $"%{productionArea}%", "\\"));
+        }
+
+        if (filter.Priority.HasValue)
+        {
+            query = query.Where(issue => issue.Priority == filter.Priority.Value);
+        }
+
+        if (filter.Status.HasValue)
+        {
+            query = query.Where(issue => issue.Status == filter.Status.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = EscapeLikePattern(filter.Search.Trim());
+            query = query.Where(issue =>
+                EF.Functions.Like(issue.Title, $"%{search}%", "\\")
+                || EF.Functions.Like(issue.Description, $"%{search}%", "\\")
+                || (issue.RootCause != null && EF.Functions.Like(issue.RootCause, $"%{search}%", "\\")));
+        }
+
+        return await query
+                .OrderByDescending(issue => issue.CreatedAt)
+                .Select(issue => ToDto(issue))
+                .ToListAsync(cancellationToken);
     }
 
     public async Task<IssueDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
@@ -96,5 +125,13 @@ public class IssueService(IssueTrackerDbContext dbContext) : IIssueService
             issue.UpdatedAt,
             issue.RootCause,
             issue.ResolutionNotes);
+    }
+
+    private static string EscapeLikePattern(string value)
+    {
+        return value
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal);
     }
 }
