@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manufacturing Issue Tracker</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f4f6f8;
+            --panel: #ffffff;
+            --ink: #17202a;
+            --muted: #5b6775;
+            --line: #d8dee7;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --danger: #b42318;
+            --warning: #b54708;
+            --ok: #027a48;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        header {
+            background: #1f2937;
+            color: #fff;
+            padding: 28px 36px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        header p {
+            max-width: 880px;
+            margin: 8px 0 0;
+            color: #d7dde6;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            padding: 24px 36px 36px;
+        }
+
+        section,
+        aside {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+        }
+
+        aside {
+            padding: 18px;
+        }
+
+        .toolbar {
+            display: grid;
+            gap: 10px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            min-height: 42px;
+            padding: 10px 12px;
+        }
+
+        button:hover {
+            background: var(--accent-dark);
+        }
+
+        button.secondary {
+            background: #344054;
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        .status {
+            margin-top: 16px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 88px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .content {
+            min-width: 0;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
+            gap: 12px;
+            padding: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .metric {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .metric span {
+            color: var(--muted);
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 26px;
+            margin-top: 4px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--line);
+            padding: 12px 14px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .pill {
+            border-radius: 999px;
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+        }
+
+        .priority-high,
+        .priority-critical {
+            background: #fef3f2;
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background: #fffaeb;
+            color: var(--warning);
+        }
+
+        .priority-low,
+        .status-resolved,
+        .status-closed {
+            background: #ecfdf3;
+            color: var(--ok);
+        }
+
+        .status-open,
+        .status-inprogress {
+            background: #eff8ff;
+            color: #175cd3;
+        }
+
+        pre {
+            background: #111827;
+            border-radius: 8px;
+            color: #e5e7eb;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 0;
+            max-height: 260px;
+            overflow: auto;
+            padding: 14px;
+        }
+
+        .response {
+            padding: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        @media (max-width: 860px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+
+            header {
+                padding: 22px 16px;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Manufacturing Issue Tracker</h1>
+        <p>Browser demo for the ASP.NET Core Web API. The controls create, read, filter, update, and delete manufacturing issues through the same REST endpoints documented in the README.</p>
+    </header>
+
+    <main>
+        <aside>
+            <div class="toolbar">
+                <button id="runDemo">Run full API demo</button>
+                <button id="createIssue">Create sample issue</button>
+                <button id="loadIssues" class="secondary">Load all issues</button>
+                <button id="filterIssues" class="secondary">Filter high open issues</button>
+                <button id="resolveIssue" class="secondary">Resolve newest issue</button>
+                <button id="deleteIssue" class="danger">Delete newest issue</button>
+            </div>
+            <div id="status" class="status">Ready. Use the controls to exercise the API.</div>
+        </aside>
+
+        <section class="content">
+            <div class="summary">
+                <div class="metric"><span>Total</span><strong id="totalCount">0</strong></div>
+                <div class="metric"><span>Open</span><strong id="openCount">0</strong></div>
+                <div class="metric"><span>Resolved</span><strong id="resolvedCount">0</strong></div>
+                <div class="metric"><span>Newest Id</span><strong id="newestId">-</strong></div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Title</th>
+                            <th>Area</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Root Cause</th>
+                        </tr>
+                    </thead>
+                    <tbody id="issuesBody"></tbody>
+                </table>
+            </div>
+
+            <div class="response">
+                <pre id="responseLog">No API response yet.</pre>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const apiBase = "/api/issues";
+        const state = { newestId: null, demoSuffix: new Date().toISOString().slice(11, 19) };
+
+        const elements = {
+            status: document.getElementById("status"),
+            body: document.getElementById("issuesBody"),
+            responseLog: document.getElementById("responseLog"),
+            totalCount: document.getElementById("totalCount"),
+            openCount: document.getElementById("openCount"),
+            resolvedCount: document.getElementById("resolvedCount"),
+            newestId: document.getElementById("newestId")
+        };
+
+        document.getElementById("runDemo").addEventListener("click", runDemo);
+        document.getElementById("createIssue").addEventListener("click", createSampleIssue);
+        document.getElementById("loadIssues").addEventListener("click", loadIssues);
+        document.getElementById("filterIssues").addEventListener("click", filterIssues);
+        document.getElementById("resolveIssue").addEventListener("click", resolveNewestIssue);
+        document.getElementById("deleteIssue").addEventListener("click", deleteNewestIssue);
+
+        function sampleIssue(titleSuffix = state.demoSuffix) {
+            return {
+                title: `Line stoppage at filler ${titleSuffix}`,
+                description: "Operators reported repeated rejects and a short line stoppage.",
+                productionArea: "Filling",
+                priority: "High",
+                status: "Open",
+                rootCause: null,
+                resolutionNotes: null
+            };
+        }
+
+        async function request(path, options = {}) {
+            const response = await fetch(path, {
+                headers: { "Content-Type": "application/json", ...options.headers },
+                ...options
+            });
+
+            const text = await response.text();
+            const data = text ? JSON.parse(text) : null;
+            elements.responseLog.textContent = JSON.stringify(data ?? { status: response.status }, null, 2);
+
+            if (!response.ok) {
+                throw new Error(data?.detail ?? `HTTP ${response.status}`);
+            }
+
+            return data;
+        }
+
+        async function createSampleIssue() {
+            setStatus("POST /api/issues - creating a production issue.");
+            const issue = await request(apiBase, {
+                method: "POST",
+                body: JSON.stringify(sampleIssue())
+            });
+            state.newestId = issue.id;
+            await loadIssues(false);
+            setStatus(`Created issue ${issue.id} for the Filling area.`);
+            return issue;
+        }
+
+        async function loadIssues(updateStatus = true) {
+            if (updateStatus) {
+                setStatus("GET /api/issues - loading all tracked issues.");
+            }
+            const issues = await request(apiBase);
+            renderIssues(issues);
+            return issues;
+        }
+
+        async function filterIssues() {
+            setStatus("GET /api/issues?priority=High&status=Open&productionArea=Filling - filtering active high-priority production issues.");
+            const issues = await request(`${apiBase}?priority=High&status=Open&productionArea=Filling`);
+            renderIssues(issues);
+            return issues;
+        }
+
+        async function resolveNewestIssue() {
+            const issue = await ensureNewestIssue();
+            setStatus(`PUT /api/issues/${issue.id} - recording root cause and resolution notes.`);
+            const updated = await request(`${apiBase}/${issue.id}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    title: issue.title,
+                    description: "Maintenance replaced a worn sensor and restarted the line.",
+                    productionArea: issue.productionArea,
+                    priority: "Medium",
+                    status: "Resolved",
+                    rootCause: "Worn photoelectric sensor",
+                    resolutionNotes: "Sensor replaced and checked during startup."
+                })
+            });
+            state.newestId = updated.id;
+            await loadIssues(false);
+            setStatus(`Resolved issue ${updated.id} with root-cause notes.`);
+            return updated;
+        }
+
+        async function deleteNewestIssue() {
+            const issue = await ensureNewestIssue();
+            setStatus(`DELETE /api/issues/${issue.id} - removing the demo issue.`);
+            await request(`${apiBase}/${issue.id}`, { method: "DELETE" });
+            state.newestId = null;
+            await loadIssues(false);
+            setStatus(`Deleted issue ${issue.id}.`);
+        }
+
+        async function runDemo() {
+            try {
+                setStatus("Starting full API demo.");
+                await wait(500);
+                await createSampleIssue();
+                await wait(900);
+                await loadIssues();
+                await wait(900);
+                await filterIssues();
+                await wait(900);
+                await resolveNewestIssue();
+                await wait(900);
+                await deleteNewestIssue();
+                await wait(500);
+                setStatus("Demo complete: create, read, filter, update, and delete all executed against the API.");
+            } catch (error) {
+                setStatus(`Demo failed: ${error.message}`);
+            }
+        }
+
+        async function ensureNewestIssue() {
+            if (state.newestId !== null) {
+                const existing = await request(`${apiBase}/${state.newestId}`);
+                return existing;
+            }
+
+            const issues = await request(apiBase);
+            if (issues.length === 0) {
+                return createSampleIssue();
+            }
+
+            const newest = issues.toSorted((left, right) => right.id - left.id)[0];
+            state.newestId = newest.id;
+            return newest;
+        }
+
+        function renderIssues(issues) {
+            state.newestId = issues.length > 0
+                ? issues.toSorted((left, right) => right.id - left.id)[0].id
+                : null;
+
+            elements.totalCount.textContent = issues.length;
+            elements.openCount.textContent = issues.filter(issue => issue.status === "Open").length;
+            elements.resolvedCount.textContent = issues.filter(issue => issue.status === "Resolved").length;
+            elements.newestId.textContent = state.newestId ?? "-";
+
+            elements.body.innerHTML = issues.map(issue => `
+                <tr>
+                    <td>${issue.id}</td>
+                    <td>${escapeHtml(issue.title)}</td>
+                    <td>${escapeHtml(issue.productionArea)}</td>
+                    <td><span class="pill priority-${issue.priority.toLowerCase()}">${issue.priority}</span></td>
+                    <td><span class="pill status-${issue.status.toLowerCase()}">${issue.status}</span></td>
+                    <td>${escapeHtml(issue.rootCause ?? "Not assigned")}</td>
+                </tr>
+            `).join("");
+        }
+
+        function setStatus(message) {
+            elements.status.textContent = message;
+        }
+
+        function wait(milliseconds) {
+            return new Promise(resolve => setTimeout(resolve, milliseconds));
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        loadIssues().catch(error => setStatus(`Unable to load issues: ${error.message}`));
+
+        if (new URLSearchParams(window.location.search).get("record") === "1") {
+            window.addEventListener("load", () => setTimeout(runDemo, 500));
+        }
+    </script>
+</body>
+</html>

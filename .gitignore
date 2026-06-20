@@ -20,5 +20,9 @@ coverage.cobertura.xml
 *.db-wal
 manufacturing-issues.db
 
+# Generated capture intermediates
+docs/assets/recordings/frames/
+docs/assets/recordings/*.log
+
 # Local machine configuration
 appsettings.*.local.json
