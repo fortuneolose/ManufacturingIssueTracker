@@ -40,7 +40,7 @@ public class IssueService(IssueTrackerDbContext dbContext) : IIssueService
         }
 
         return await query
-                .OrderByDescending(issue => issue.CreatedAt)
+                .OrderByDescending(issue => issue.Id)
                 .Select(issue => ToDto(issue))
                 .ToListAsync(cancellationToken);
     }

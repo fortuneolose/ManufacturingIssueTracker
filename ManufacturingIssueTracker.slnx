@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="ManufacturingIssueTracker.Api/ManufacturingIssueTracker.Api.csproj" />
+  <Project Path="ManufacturingIssueTracker.IntegrationTests/ManufacturingIssueTracker.IntegrationTests.csproj" />
+  <Project Path="ManufacturingIssueTracker.UnitTests/ManufacturingIssueTracker.UnitTests.csproj" />
 </Solution>
