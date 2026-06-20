@@ -1,0 +1,24 @@
+# Build outputs
+bin/
+obj/
+
+# Test output
+TestResults/
+*.trx
+coverage/
+coverage.cobertura.xml
+
+# Local IDE/editor files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+manufacturing-issues.db
+
+# Local machine configuration
+appsettings.*.local.json
